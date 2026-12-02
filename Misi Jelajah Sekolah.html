@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Misi Jelajah Sekolah</title>
+<style>
+:root{--bg1:#aee6ff;--bg2:#fff3b0;--card:#fff;--text:#2b2d42;--pri:#ff6b6b;--pri2:#ff9f43;--ok:#2fbf71;--bad:#ef476f;--blue:#3a86ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1d2b53;--bg2:#3b2f63;--card:#2a2d4a;--text:#f5f5ff}}
+:root[data-theme="dark"]{--bg1:#1d2b53;--bg2:#3b2f63;--card:#2a2d4a;--text:#f5f5ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif;color:var(--text);background:linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;display:flex;justify-content:center;padding:14px}
+#app{width:100%;max-width:1180px}
+.screen{display:none;animation:pop .4s}.screen.on{display:block}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.card{background:var(--card);border-radius:26px;padding:18px;box-shadow:0 8px 0 rgba(0,0,0,.12);border:4px solid var(--blue)}
+h1{font-size:clamp(2rem,8vw,3.4rem);margin:.2em 0;color:var(--pri);text-shadow:3px 3px 0 #ffd166;line-height:1.1}
+.center{text-align:center;max-width:720px;margin:auto}
+.big{font-size:4.5rem;display:inline-block;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.btn{font:inherit;font-weight:bold;font-size:1.3rem;color:#fff;background:linear-gradient(var(--pri2),var(--pri));border:0;border-radius:50px;padding:14px 32px;cursor:pointer;box-shadow:0 6px 0 #b83b3b}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b83b3b}
+.btn.green{background:linear-gradient(#5ee08f,var(--ok));box-shadow:0 6px 0 #1a8a4c}
+.rules{text-align:left;background:rgba(58,134,255,.12);border-radius:16px;padding:10px 16px;margin:14px 0;line-height:1.6;font-size:1.1rem}
+.top{display:flex;gap:10px;justify-content:space-between;margin-bottom:10px;font-weight:bold;flex-wrap:wrap;font-size:1.1rem}
+.chip{background:#ffd166;color:#4a3b00;border-radius:50px;padding:6px 16px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.bar{height:16px;background:rgba(0,0,0,.12);border-radius:20px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,var(--ok));transition:width .6s}
+.play{display:grid;gap:14px}
+@media (min-width:900px){.play{grid-template-columns:1.75fr 1fr;align-items:start}}
+#map{width:100%;height:auto;display:block;border-radius:20px;border:4px solid #3fa34d}
+.sg{font:700 18px "Trebuchet MS",system-ui,sans-serif;text-anchor:middle;fill:#2b2d42}
+.ch{font:700 16px "Comic Sans MS",cursive,sans-serif;text-anchor:middle;fill:#fff}
+.tt{font:700 15px "Trebuchet MS",system-ui,sans-serif;text-anchor:middle;fill:#fff}
+.b{transition:filter .3s}.b.start{filter:drop-shadow(0 0 9px #3a86ff) drop-shadow(0 0 4px #3a86ff)}.b.goal{filter:drop-shadow(0 0 10px #2fbf71) drop-shadow(0 0 4px #2fbf71)}
+.pth{fill:#f6e2b3;stroke:#e0c27a;stroke-width:3}
+.wk{animation:wk 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes wk{50%{transform:translateY(-4px)}}
+.ring{fill:rgba(58,134,255,.3);stroke:#3a86ff;stroke-width:4;animation:rp 1.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes rp{50%{transform:scale(1.3)}}
+.tag{animation:wk 1s ease-in-out infinite}
+.q{background:#fff7d6;color:#3d3300;border-radius:18px;padding:14px 16px;font-size:clamp(1.1rem,2.2vw,1.35rem);line-height:1.5;border:3px dashed #ffb703;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-weight:bold;font-size:1.15rem;padding:12px 8px;border-radius:18px;border:3px solid var(--blue);background:var(--card);color:var(--text);cursor:pointer;box-shadow:0 5px 0 var(--blue)}
+.opt:hover:not(:disabled){transform:translateY(-2px);background:#e8f1ff;color:#2b2d42}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.opt.wrong{border-color:var(--bad);box-shadow:0 5px 0 var(--bad);animation:shake .4s}
+.opt.right{background:var(--ok);color:#fff;border-color:#1a8a4c;box-shadow:0 5px 0 #1a8a4c}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.opts.dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". u ." "l . r" ". d .";max-width:320px;margin:auto}
+.dpad .opt b{display:block;font-size:2rem;line-height:1.1}
+.msg{margin-top:12px;border-radius:16px;padding:12px 14px;font-weight:bold;line-height:1.45;display:none;font-size:1.1rem}
+.msg.ok{display:block;background:#d8f8e4;color:#0f5a32}.msg.bad{display:block;background:#ffe0e8;color:#7a1631}
+.msg .btn{margin-top:10px;font-size:1.1rem;padding:10px 22px}
+.conf{position:fixed;top:-40px;font-size:1.8rem;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.stars{font-size:3.2rem;letter-spacing:6px}.score{font-size:3rem;color:var(--pri);font-weight:bold}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="screen on" id="s-start"><div class="card center">
+  <div class="big">🏫</div>
+  <h1>Misi Jelajah Sekolah</h1>
+  <p style="font-size:1.2rem">Ayo jelajahi sekolah dan belajar petunjuk arah!<br>Bahasa Indonesia · Kelas IV SD</p>
+  <div class="rules">
+    🧭 Kamu selalu menghadap ke <b>atas</b> peta.<br>
+    👉 <b>Kanan</b> ada di sisi kanan peta, <b>kiri</b> di sisi kiri.<br>
+    📍 Titik biru adalah tempat <b>mulai</b>. Baca petunjuknya, lalu jawab!<br>
+    ⭐ Ada 5 misi. Jawab dengan benar untuk mendapat bintang!
+  </div>
+  <button class="btn" id="btnStart">▶ Mulai Misi</button>
+</div></section>
+
+<section class="screen" id="s-game"><div class="card">
+  <div class="top"><span class="chip" id="mNo">Misi 1 dari 5</span><span class="chip">⭐ Skor: <span id="sc">0</span></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="play">
+  <svg id="map" viewBox="0 0 900 600" role="img" aria-label="Denah sekolah">
+<defs>
+<symbol id="kid" viewBox="0 0 30 44"><rect x="8" y="22" width="14" height="14" rx="5" fill="currentColor"/><rect x="9" y="35" width="5" height="8" rx="2" fill="#3d405b"/><rect x="16" y="35" width="5" height="8" rx="2" fill="#3d405b"/><circle cx="15" cy="13" r="9" fill="#ffd3a8"/><path d="M6 12a9 9 0 0 1 18 0c-4-4-14-4-18 0z" fill="#4a2c1a"/><circle cx="12" cy="14" r="1.2" fill="#222"/><circle cx="18" cy="14" r="1.2" fill="#222"/><path d="M12 18q3 2.5 6 0" stroke="#c4553f" fill="none" stroke-width="1.2"/></symbol>
+<symbol id="tree" viewBox="0 0 50 60"><rect x="22" y="38" width="7" height="20" fill="#8d5a34"/><circle cx="25" cy="24" r="20" fill="#2e9e4f"/><circle cx="15" cy="32" r="12" fill="#3cb85f"/><circle cx="36" cy="30" r="12" fill="#3cb85f"/></symbol>
+<symbol id="fl" viewBox="0 0 20 24"><rect x="9" y="10" width="2" height="13" fill="#2e9e4f"/><g fill="currentColor"><circle cx="10" cy="4" r="3.5"/><circle cx="10" cy="12" r="3.5"/><circle cx="5" cy="8" r="3.5"/><circle cx="15" cy="8" r="3.5"/></g><circle cx="10" cy="8" r="3" fill="#ffd166"/></symbol>
+<symbol id="bin" viewBox="0 0 20 26"><rect x="3" y="6" width="14" height="19" rx="3" fill="#3a86ff"/><rect x="1" y="3" width="18" height="4" rx="2" fill="#1d4fbf"/><text x="10" y="20" font-size="10" text-anchor="middle" fill="#fff">♻</text></symbol>
+<symbol id="desk" viewBox="0 0 40 22"><rect x="1" y="1" width="38" height="12" rx="3" fill="#e9a85b" stroke="#b9793f" stroke-width="2"/><rect x="9" y="14" width="22" height="7" rx="3" fill="#3a86ff"/></symbol>
+<pattern id="books" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#d9a066"/><rect x="2" y="4" width="5" height="22" fill="#e63946"/><rect x="8" y="2" width="6" height="24" fill="#3a86ff"/><rect x="15" y="6" width="5" height="20" fill="#ffd166"/><rect x="21" y="3" width="6" height="23" fill="#2fbf71"/><rect y="26" width="30" height="4" fill="#8d5a34"/></pattern>
+<pattern id="stripe" width="24" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#ef476f"/><rect x="12" width="12" height="10" fill="#fff"/></pattern>
+<pattern id="fence" width="20" height="30" patternUnits="userSpaceOnUse"><rect x="3" y="2" width="13" height="28" rx="4" fill="#fff" stroke="#c9a46a" stroke-width="2"/></pattern>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="30" markerHeight="30" refX="15" refY="15" orient="auto"><path d="M3 3L27 15L3 27z" fill="#ff4d6d"/></marker>
+</defs>
+<rect width="900" height="600" fill="#8fe388"/>
+<g fill="#7ad775"><ellipse cx="90" cy="580" rx="110" ry="28"/><ellipse cx="800" cy="585" rx="120" ry="26"/><ellipse cx="450" cy="40" rx="30" ry="0"/></g>
+<g class="pth"><rect x="0" y="208" width="900" height="40"/><rect x="0" y="430" width="900" height="40"/><rect x="430" y="468" width="40" height="134"/><rect x="258" y="333" width="44" height="34"/><rect x="598" y="333" width="44" height="34"/><rect x="278" y="123" width="44" height="34"/><rect x="578" y="123" width="44" height="34"/></g>
+<g><use href="#tree" x="20" y="468" width="50" height="60"/><use href="#tree" x="110" y="472" width="46" height="56"/><use href="#tree" x="215" y="468" width="50" height="60"/><use href="#tree" x="630" y="468" width="50" height="60"/><use href="#tree" x="730" y="472" width="46" height="56"/><use href="#tree" x="830" y="468" width="50" height="60"/></g>
+<rect x="0" y="515" width="340" height="40" fill="url(#fence)"/><rect x="0" y="527" width="340" height="6" fill="#c9a46a"/><rect x="560" y="515" width="340" height="40" fill="url(#fence)"/><rect x="560" y="527" width="340" height="6" fill="#c9a46a"/>
+<g><use href="#fl" color="#ff6b6b" x="30" y="565" width="20" height="24"/><use href="#fl" color="#ffd166" x="80" y="570" width="20" height="24"/><use href="#fl" color="#c77dff" x="140" y="565" width="20" height="24"/><use href="#fl" color="#ff9f43" x="210" y="570" width="20" height="24"/><use href="#fl" color="#ff6b6b" x="680" y="568" width="20" height="24"/><use href="#fl" color="#fff" x="740" y="565" width="20" height="24"/><use href="#fl" color="#c77dff" x="800" y="570" width="20" height="24"/><use href="#fl" color="#ffd166" x="855" y="566" width="20" height="24"/></g>
+
+<g class="b" id="b-kelas" transform="translate(20,20)"><rect width="260" height="180" rx="14" fill="#fff4e0" stroke="#c9792b" stroke-width="5"/><path d="M-6 54L20 4H240L266 54Z" fill="#ff8a3d" stroke="#c9792b" stroke-width="4"/><rect x="40" y="12" width="180" height="34" rx="8" fill="#fff" stroke="#c9792b" stroke-width="3"/><text class="sg" x="130" y="36">RUANG KELAS</text>
+<rect x="55" y="62" width="150" height="36" rx="4" fill="#2f6f4f" stroke="#8d5a34" stroke-width="5"/><text class="ch" x="130" y="86">A B C  1 2 3</text><use href="#kid" color="#8d6bff" x="18" y="64" width="28" height="41"/><rect x="105" y="104" width="50" height="14" rx="3" fill="#b9793f"/>
+<use href="#desk" x="30" y="124" width="40" height="22"/><use href="#desk" x="110" y="124" width="40" height="22"/><use href="#desk" x="190" y="124" width="40" height="22"/><use href="#desk" x="30" y="152" width="40" height="22"/><use href="#desk" x="110" y="152" width="40" height="22"/><use href="#desk" x="190" y="152" width="40" height="22"/></g>
+
+<g class="b" id="b-perpus" transform="translate(320,20)"><rect width="260" height="180" rx="14" fill="#f0fff0" stroke="#1f7a3a" stroke-width="5"/><path d="M-6 54L20 4H240L266 54Z" fill="#3cb85f" stroke="#1f7a3a" stroke-width="4"/><rect x="35" y="12" width="190" height="34" rx="8" fill="#fff" stroke="#1f7a3a" stroke-width="3"/><text class="sg" x="130" y="36">PERPUSTAKAAN</text>
+<rect x="10" y="60" width="240" height="30" fill="url(#books)" stroke="#8d5a34" stroke-width="3"/><rect x="10" y="90" width="240" height="30" fill="url(#books)" stroke="#8d5a34" stroke-width="3"/>
+<use href="#kid" color="#ff9f43" x="52" y="118" width="30" height="44"/><use href="#kid" color="#2fbf71" x="178" y="118" width="30" height="44"/><rect x="62" y="142" width="136" height="26" rx="9" fill="#e9a85b" stroke="#b9793f" stroke-width="3"/><text x="130" y="162" font-size="22" text-anchor="middle">📖 📚</text></g>
+
+<g class="b" id="b-guru" transform="translate(620,20)"><rect width="260" height="180" rx="14" fill="#f3f0ff" stroke="#5b4bb7" stroke-width="5"/><path d="M-6 54L20 4H240L266 54Z" fill="#8d7bff" stroke="#5b4bb7" stroke-width="4"/><rect x="40" y="12" width="180" height="34" rx="8" fill="#fff" stroke="#5b4bb7" stroke-width="3"/><text class="sg" x="130" y="36">RUANG GURU</text>
+<rect x="190" y="60" width="58" height="112" rx="6" fill="#c58b55" stroke="#8d5a34" stroke-width="3"/><path d="M219 60V172M194 92H244M194 124H244" stroke="#8d5a34" stroke-width="2"/><rect x="198" y="68" width="14" height="20" fill="#ffd166"/><rect x="224" y="100" width="14" height="20" fill="#3a86ff"/>
+<use href="#kid" color="#7b61ff" x="92" y="66" width="34" height="50"/><rect x="28" y="102" width="130" height="34" rx="7" fill="#b9793f" stroke="#8d5a34" stroke-width="3"/><rect x="40" y="76" width="34" height="24" rx="3" fill="#2b2d42"/><rect x="44" y="80" width="26" height="16" fill="#7bdcff"/><rect x="53" y="100" width="8" height="4" fill="#2b2d42"/><rect x="90" y="119" width="34" height="8" rx="2" fill="#fff"/><rect x="82" y="142" width="50" height="26" rx="9" fill="#ef476f"/><text x="150" y="160" font-size="24">🪴</text><text x="20" y="168" font-size="20">🕒</text></g>
+
+<g class="b" id="b-kantin" transform="translate(20,255)"><rect y="30" width="240" height="135" rx="12" fill="#fff0d9" stroke="#c0364f" stroke-width="4"/><rect width="240" height="42" rx="10" fill="url(#stripe)" stroke="#c0364f" stroke-width="3"/><rect x="60" y="6" width="120" height="30" rx="8" fill="#fff" stroke="#c0364f" stroke-width="3"/><text class="sg" x="120" y="28">KANTIN</text>
+<use href="#kid" color="#ff7b00" x="105" y="44" width="30" height="44"/><rect x="10" y="68" width="220" height="30" rx="8" fill="#e9a85b" stroke="#b9793f" stroke-width="3"/><text x="120" y="91" font-size="22" text-anchor="middle">🍜 🍎 🥤 🍞 🍌</text>
+<g fill="#fff" stroke="#c9a46a" stroke-width="3"><circle cx="65" cy="135" r="20"/><circle cx="175" cy="135" r="20"/></g><g fill="#ef476f"><circle cx="30" cy="135" r="8"/><circle cx="100" cy="135" r="8"/><circle cx="140" cy="135" r="8"/><circle cx="210" cy="135" r="8"/></g><text x="65" y="143" font-size="22" text-anchor="middle">🍛</text><text x="175" y="143" font-size="22" text-anchor="middle">🥛</text></g>
+
+<g class="b" id="b-lapangan" transform="translate(300,255)"><rect width="300" height="165" rx="16" fill="#58c26a" stroke="#2e8f43" stroke-width="5"/><g fill="none" stroke="#fff" stroke-width="3"><rect x="12" y="36" width="276" height="120"/><path d="M150 36V156"/><circle cx="150" cy="96" r="24"/><rect x="12" y="68" width="30" height="56"/><rect x="258" y="68" width="30" height="56"/></g><rect x="95" y="5" width="110" height="26" rx="8" fill="#fff" stroke="#2e8f43" stroke-width="3"/><text class="sg" x="150" y="24" style="font-size:16px">LAPANGAN</text>
+<use class="wk" href="#kid" color="#3a86ff" x="60" y="66" width="30" height="44"/><use class="wk" href="#kid" color="#ff6b6b" x="215" y="100" width="30" height="44"/><use class="wk" href="#kid" color="#ffd166" x="200" y="50" width="30" height="44"/><text x="112" y="125" font-size="22">⚽</text></g>
+
+<g class="b" id="b-toilet" transform="translate(640,255)"><rect width="240" height="165" rx="14" fill="#e8f7ff" stroke="#2a8fbd" stroke-width="5"/><path d="M-6 50L20 4H220L246 50Z" fill="#4cc9f0" stroke="#2a8fbd" stroke-width="4"/><rect x="55" y="10" width="130" height="32" rx="8" fill="#fff" stroke="#2a8fbd" stroke-width="3"/><text class="sg" x="120" y="33">TOILET</text>
+<rect x="24" y="62" width="82" height="96" rx="8" fill="#3a86ff" stroke="#1d4fbf" stroke-width="3"/><rect x="134" y="62" width="82" height="96" rx="8" fill="#ff70a6" stroke="#c9356f" stroke-width="3"/><text x="65" y="108" font-size="40" text-anchor="middle">🚹</text><text x="175" y="108" font-size="40" text-anchor="middle">🚺</text><text class="tt" x="65" y="140">PUTRA</text><text class="tt" x="175" y="140">PUTRI</text></g>
+
+<g class="b" id="b-gerbang" transform="translate(340,480)"><rect x="0" y="40" width="30" height="70" rx="6" fill="#ff8a3d" stroke="#c9792b" stroke-width="4"/><rect x="190" y="40" width="30" height="70" rx="6" fill="#ff8a3d" stroke="#c9792b" stroke-width="4"/><path d="M30 60L58 52V106L30 108zM190 60L162 52V106L190 108z" fill="#ffd166" stroke="#c9792b" stroke-width="3"/><rect x="-10" y="22" width="240" height="40" rx="12" fill="#ff8a3d" stroke="#c9792b" stroke-width="4"/><rect x="2" y="27" width="216" height="30" rx="7" fill="#fff"/><text class="sg" x="110" y="49" style="font-size:17px">GERBANG SEKOLAH</text></g>
+
+<use href="#bin" x="238" y="214" width="16" height="21"/><use href="#bin" x="560" y="214" width="16" height="21"/><use href="#bin" x="395" y="436" width="16" height="21"/>
+<use class="wk" href="#kid" color="#2fbf71" x="80" y="200" width="26" height="38"/><use class="wk" href="#kid" color="#ff9f43" x="220" y="424" width="26" height="38"/><use class="wk" href="#kid" color="#c77dff" x="690" y="424" width="26" height="38"/><use class="wk" href="#kid" color="#3a86ff" x="780" y="200" width="26" height="38"/>
+
+<polyline id="route" points="" fill="none" stroke="#ff4d6d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 16" marker-end="url(#ah)"/>
+<g id="st"><ellipse class="ring" rx="36" ry="14"/><g class="tag"><rect x="-50" y="-90" width="100" height="28" rx="14" fill="#3a86ff" stroke="#fff" stroke-width="2"/><text class="tt" y="-70">📍 MULAI</text></g></g>
+<g id="gl" style="display:none"><ellipse rx="36" ry="14" fill="rgba(47,191,113,.3)" stroke="#2fbf71" stroke-width="4"/><g class="tag"><rect x="-55" y="-90" width="110" height="28" rx="14" fill="#2fbf71" stroke="#fff" stroke-width="2"/><text class="tt" y="-70">🏁 TUJUAN</text></g></g>
+<g id="pl"><ellipse rx="18" ry="6" fill="rgba(0,0,0,.25)"/><use href="#kid" color="#ff4d6d" x="-20" y="-58" width="40" height="58"/></g>
+  </svg>
+  <div>
+    <div class="q" id="q"></div>
+    <div class="opts" id="opts"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  </div>
+</div></section>
+
+<section class="screen" id="s-end"><div class="card center">
+  <div class="big">🏆</div>
+  <h1>Misi Selesai!</h1>
+  <div class="stars" id="stars"></div>
+  <div style="font-size:1.2rem">Skor akhirmu</div>
+  <div class="score"><span id="fin">0</span> / 100</div>
+  <p id="fmsg" style="font-size:1.2rem"></p>
+  <button class="btn green" id="btnAgain">🔄 Main Lagi</button>
+</div></section>
+
+</div>
+<script>
+(function(){
+var P={gerbang:{n:"Gerbang",e:"🚪",p:[450,575]},kelas:{n:"Ruang Kelas",e:"📚",p:[150,150]},perpus:{n:"Perpustakaan",e:"📖",p:[450,150]},guru:{n:"Ruang Guru",e:"👩‍🏫",p:[750,150]},kantin:{n:"Kantin",e:"🍜",p:[140,345]},lapangan:{n:"Lapangan",e:"⚽",p:[450,345]},toilet:{n:"Toilet",e:"🚻",p:[760,345]}};
+var DIR=[["Lurus","⬆️"],["Belok kiri","⬅️"],["Belok kanan","➡️"],["Mundur","⬇️"]],AREA=["u","l","r","d"];
+var M=[
+ {s:"gerbang",a:"perpus",t:"loc",w:[[450,575],[450,448],[450,150]],q:"Kamu berdiri di gerbang. Berjalan <b>lurus</b> melewati lapangan sampai ke ujung. Ruangan apa yang ada di depanmu?",o:["perpus","kantin","toilet","guru"],h:"Lurus berarti terus ke atas, tidak belok. Lihat ruangan paling atas yang ada di tengah."},
+ {s:"gerbang",a:"kantin",t:"loc",w:[[450,575],[450,345],[140,345]],q:"Dari gerbang, berjalan <b>lurus</b> sampai di lapangan, kemudian <b>belok kiri</b>. Kamu menemukan …",o:["kantin","toilet","kelas","guru"],h:"Kiri ada di sebelah tangan kirimu. Saat menghadap ke atas, kiri ada di sisi kiri peta."},
+ {s:"lapangan",a:"toilet",t:"loc",w:[[450,345],[760,345]],q:"Kamu berada di lapangan. Kemudian kamu <b>belok kanan</b> dan berjalan terus. Kamu sampai di …",o:["toilet","kantin","perpus","kelas"],h:"Kanan ada di sebelah tangan kananmu. Lihat ruangan di sisi kanan lapangan."},
+ {s:"perpus",a:"guru",t:"dir",c:2,w:[[450,150],[750,150]],q:"Kamu di perpustakaan dan ingin pergi ke ruang guru. Ruang guru ada di sebelah kanan perpustakaan. Kamu harus …",h:"Lihat peta. Ruang guru ada di sisi kanan perpustakaan, bukan di depan."},
+ {s:"kelas",a:"perpus",t:"loc",w:[[150,150],[450,150]],q:"Dari ruang kelas, berjalan <b>lurus</b> ke pintu depan, kemudian <b>belok ke kanan</b> untuk menemukan …",o:["perpus","guru","kantin","toilet"],h:"Dari ruang kelas, ruangan di sebelah kanan adalah tempat untuk membaca buku."}
+];
+var PRAISE=["Hebat sekali!","Pintar! Kamu benar!","Mantap, Penjelajah Cilik!","Keren! Jawabanmu tepat!","Luar biasa!"];
+var $=function(i){return document.getElementById(i)};
+var cur=0,score=0,tries=0,locked=false,AC=null;
+function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="triangle";g.gain.value=.12;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$(id).classList.add("on");window.scrollTo(0,0)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function setPos(el,p){el.setAttribute("transform","translate("+p[0]+","+p[1]+")")}
+function mark(k,c,on){var b=$("b-"+k);if(b)b.classList[on?"add":"remove"](c)}
+
+function walk(pts,done){
+ var seg=[],tot=0,i;for(i=1;i<pts.length;i++){var l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(l);tot+=l}
+ var t0=null,dur=Math.max(1800,tot*6);
+ function f(ts){t0=t0||ts;var p=Math.min(1,(ts-t0)/dur),d=p*tot,out=[pts[0]],j=0;
+  while(j<seg.length-1&&d>seg[j]){d-=seg[j];out.push(pts[j+1]);j++}
+  var k=Math.min(1,d/seg[j]),a=pts[j],b=pts[j+1];out.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]);
+  $("route").setAttribute("points",out.join(" "));setPos($("pl"),out[out.length-1]);
+  if(p<1)requestAnimationFrame(f);else done()}
+ requestAnimationFrame(f);
+}
+function load(){
+ var m=M[cur];tries=0;locked=false;
+ $("mNo").textContent="Misi "+(cur+1)+" dari 5";$("sc").textContent=score;$("prog").style.width=(cur/5*100)+"%";
+ for(var k in P){mark(k,"start",k===m.s);mark(k,"goal",m.t==="dir"&&k===m.a)}
+ setPos($("st"),P[m.s].p);setPos($("pl"),P[m.s].p);$("route").setAttribute("points","");
+ var gl=$("gl");gl.style.display=m.t==="dir"?"":"none";if(m.t==="dir")setPos(gl,P[m.a].p);
+ $("q").innerHTML="🎯 "+m.q;
+ var msg=$("msg");msg.className="msg";msg.innerHTML="";
+ var box=$("opts");box.innerHTML="";box.className="opts"+(m.t==="dir"?" dpad":"");
+ if(m.t==="dir"){DIR.forEach(function(d,i){var b=document.createElement("button");b.className="opt";b.style.gridArea=AREA[i];b.innerHTML="<b>"+d[1]+"</b>"+d[0];b.onclick=function(){answer(b,i===m.c)};box.appendChild(b)})}
+ else{shuffle(m.o).forEach(function(v){var b=document.createElement("button");b.className="opt";b.textContent=P[v].e+" "+P[v].n;b.onclick=function(){answer(b,v===m.a)};box.appendChild(b)})}
+}
+function answer(b,ok){
+ if(locked)return;var m=M[cur],msg=$("msg");
+ if(ok){
+  locked=true;var pts=tries===0?20:tries===1?10:5;score+=pts;$("sc").textContent=score;
+  b.classList.add("right");document.querySelectorAll(".opt").forEach(function(x){x.disabled=true});
+  msg.className="msg";msg.innerHTML="";
+  beep(660,.15);setTimeout(function(){beep(880,.2)},160);
+  walk(m.w,function(){
+   var g=P[m.a];mark(m.a,"goal",true);var gl=$("gl");setPos(gl,g.p);gl.style.display="";
+   confetti();$("prog").style.width=((cur+1)/5*100)+"%";
+   msg.className="msg ok";msg.innerHTML="🎉 "+PRAISE[cur%PRAISE.length]+" Kamu sampai di <b>"+g.n+"</b>! +"+pts+" poin<br>";
+   var n=document.createElement("button");n.className="btn green";n.textContent=cur<4?"Misi Berikutnya ➡":"Lihat Hasil 🏆";
+   n.onclick=function(){cur++;cur<5?load():finish()};msg.appendChild(n);
+  });
+ }else{
+  tries++;b.classList.add("wrong");b.disabled=true;beep(200,.25);
+  msg.className="msg bad";msg.innerHTML="🤔 Belum tepat. Coba lagi ya, kamu pasti bisa!<br>💡 Petunjuk: "+m.h;
+ }
+}
+function confetti(){
+ var e=["⭐","🎈","✨","🎉","🌟"];
+ for(var i=0;i<28;i++){var s=document.createElement("span");s.className="conf";s.textContent=e[i%5];
+  s.style.left=Math.random()*100+"vw";s.style.animationDuration=(1.8+Math.random()*1.5)+"s";s.style.animationDelay=(Math.random()*.4)+"s";
+  document.body.appendChild(s);(function(x){setTimeout(function(){x.remove()},3800)})(s)}
+}
+function finish(){
+ var n=score>=90?3:score>=60?2:1;
+ $("stars").textContent="⭐".repeat(n)+"☆".repeat(3-n);$("fin").textContent=score;
+ $("fmsg").textContent=score>=90?"Luar biasa! Kamu Penjelajah Sekolah terbaik!":score>=60?"Bagus sekali! Sedikit lagi kamu jadi juara!":"Tetap semangat! Coba main lagi supaya skormu naik.";
+ show("s-end");confetti();beep(784,.2);
+}
+function start(){cur=0;score=0;show("s-game");load()}
+$("btnStart").onclick=start;$("btnAgain").onclick=start;
+})();
+</script>
+</body>
+</html>
